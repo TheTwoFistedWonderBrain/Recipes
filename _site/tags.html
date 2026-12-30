@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en-US" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tags - Cook</title>
+    <link rel="icon" type="image/x-icon" href="./static/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="./static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="./static/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./static/apple-touch-icon.png">
+    <link rel="manifest" href="./static/site.webmanifest">
+    
+    <link href="./static/css/output.css" rel="stylesheet">
+    <script>
+        // Check for saved theme preference, or check for prefers-color-scheme, or default to light
+        const theme = localStorage.getItem('theme')
+            || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        // False for a guest, or a role below shopper, on a server that requires signing in.
+        window.__CAN_EDIT_LISTS__ = true;
+        // `--recipes-only` and nobody signed in: no shopping list or pantry.
+        window.__RECIPES_ONLY__ = false;
+    </script>
+    <script src="./static/js/list-chip.js" defer></script>
+    
+    <style>
+        .viewport {
+            width: 100%;
+            max-width: 72rem;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Search result keyboard selection. --surface-sunk alone is barely
+           visible against --surface in dark mode, so the accent bar carries
+           the signal. */
+        #search-results a.search-selected {
+            background: var(--accent-soft);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        @media print {
+            /* Token values are reset to light in input.css; this resets the
+               browser's own defaults so unstyled text is dark too. */
+            html.dark, html {
+                color-scheme: light !important;
+            }
+
+            * {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            body {
+                background: white !important;
+                margin: 0;
+                padding: 0;
+            }
+
+            .viewport {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Hide navigation and non-essential elements */
+            nav, #search-container, #search-input, #search-results, .print\:hidden, .breadcrumb {
+                display: none !important;
+            }
+
+            /* Hide all navigation links */
+            a[href="./"] {
+                display: none !important;
+            }
+
+            /* Recipe layout for print: one column */
+            .grid {
+                display: block !important;
+            }
+
+            .md\:col-span-1, .md\:col-span-2 {
+                page-break-inside: avoid;
+                width: 100% !important;
+            }
+
+            /* Square corners on paper */
+            .card, .step-box, .ingredient-row, .recipe-note, .rounded-xl {
+                border-radius: 0 !important;
+            }
+
+            /* Step numbers */
+            .step-number {
+                background: #000 !important;
+                color: #fff !important;
+            }
+
+            /* Images */
+            img {
+                max-height: 300px !important;
+                max-width: 100% !important;
+                height: auto !important;
+                object-fit: contain !important;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+
+            /* Recipe sections on same page if possible */
+            h2, h3 {
+                page-break-after: avoid;
+            }
+
+            ol, ul {
+                page-break-inside: avoid;
+            }
+
+            /* Compact spacing */
+            .mb-8, .mb-6, .mb-4 {
+                margin-bottom: 0.5rem !important;
+            }
+
+            .p-6 {
+                padding: 0.5rem !important;
+            }
+
+            /* Recipe header */
+            h1 {
+                color: #000 !important;
+                font-size: 1.5rem !important;
+                margin-bottom: 0 !important;
+            }
+
+            /* Shopping list print styles */
+            .lg\:w-2\/5, .xl\:w-1\/3 {
+                display: none !important;
+            }
+
+            #shopping-list-results {
+                font-size: 11pt !important;
+                line-height: 1.2 !important;
+            }
+
+            #shopping-list-results input[type="checkbox"] {
+                display: none !important;
+            }
+
+            #shopping-list-results li .flex-1 {
+                width: auto !important;
+                flex: 1 1 0% !important;
+            }
+
+            #shopping-list-results label {
+                cursor: default !important;
+            }
+
+            #shopping-list-results h2 {
+                font-size: 11pt !important;
+                color: #000 !important;
+                margin-bottom: 0 !important;
+            }
+
+            #shopping-list-results .space-y-2 > * + *,
+            #shopping-list-results ul > * + * {
+                margin-top: 0 !important;
+            }
+
+            #shopping-list-results li {
+                padding: 0 !important;
+                line-height: 1.3 !important;
+                border-bottom: 1px dotted #ccc;
+            }
+
+            #shopping-list-results .card {
+                margin-bottom: 0.15rem !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            /* Menu print styles */
+            #menu-content {
+                font-size: 10pt !important;
+                line-height: 1.4 !important;
+            }
+
+            #menu-content h1 {
+                font-size: 14pt !important;
+                margin-bottom: 0.25rem !important;
+                color: #000 !important;
+            }
+
+            #menu-content .space-y-6 > * + * {
+                margin-top: 0.3rem !important;
+            }
+
+            #menu-content .menu-section {
+                border: 1px solid #ccc !important;
+                border-radius: 0 !important;
+                page-break-inside: avoid;
+            }
+
+            #menu-content .menu-section-header {
+                background: #eee !important;
+                color: #000 !important;
+                padding: 0.15rem 0.5rem !important;
+            }
+
+            #menu-content .menu-section-header h2 {
+                font-size: 11pt !important;
+                color: #000 !important;
+            }
+
+            #menu-content .menu-section-body {
+                padding: 0.25rem 0.5rem !important;
+            }
+
+            #menu-content .menu-section-body .space-y-2 > * + *,
+            #menu-content .menu-section-body > * + * {
+                margin-top: 0.05rem !important;
+            }
+
+            #menu-content .menu-section-body h3 {
+                font-size: 10pt !important;
+                margin-top: 0.2rem !important;
+                margin-bottom: 0 !important;
+            }
+
+            #menu-content .menu-section-body .pl-6 {
+                padding-left: 1rem !important;
+            }
+
+            /* Preserve word spacing in flex lines */
+            #menu-content .menu-section-body .flex {
+                gap: 0.25em !important;
+            }
+
+            #menu-content .ingredient-badge {
+                font-weight: bold !important;
+                color: #000 !important;
+            }
+
+            #menu-content a {
+                color: #000 !important;
+                text-decoration: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-bg text-text">
+    <div class="viewport">
+        <nav class="nav-card relative">
+            <div class="px-3 lg:px-6 py-4 relative">
+                <div class="flex items-center justify-between flex-wrap gap-y-3">
+                    <a href="./index.html" class="order-1 hidden md:flex items-center space-x-2">
+                        <img src="./static/android-chrome-192x192.png" alt="Cook" class="brand-mark h-8 w-8 rounded-md" width="32" height="32">
+                    </a>
+
+                    <div class="relative z-50 order-2 flex-1 min-w-0 mr-2 md:ml-2 md:mr-4" id="search-container">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-faint" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        
+                        <input type="text"
+                               id="search-input"
+                               
+                               placeholder="Search recipes..."
+                               aria-label="Search recipes"
+                               class="search-input">
+                        
+                        <div id="search-results"
+                             class="absolute top-full mt-2 w-full card shadow-[var(--shadow-overlay)] hidden max-h-96 overflow-y-auto"
+                             style="z-index: 9999;">
+                        </div>
+                    </div>
+
+                    <div class="order-3 flex items-center gap-1 lg:gap-2">
+                        
+                        <div class="hidden md:flex items-center gap-1 mr-2 lg:mr-4">
+                            <a href="./index.html"
+                               class="nav-pill active">
+                                Recipes
+                            </a>
+                            
+                            
+                        </div>
+                        
+                        <!-- Inline buttons on md+ screens -->
+                        
+                        <button onclick="showShortcutsHelp()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </button>
+                        <button onclick="toggleTheme()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="Toggle theme">
+                            <svg class="hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <svg class="block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- Overflow menu for small screens -->
+                        <div class="relative md:hidden ml-auto" id="more-menu-container">
+                            <button onclick="document.getElementById('more-dropdown').classList.toggle('hidden')" class="icon-btn" aria-label="More options">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                </svg>
+                            </button>
+                            <div id="more-dropdown" class="hidden absolute right-0 mt-2 w-56 card shadow-[var(--shadow-overlay)] z-50 py-1">
+                                
+                                <a href="./index.html" class="menu-item active">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 3.5h12a2 2 0 0 1 2 2V21H7a3 3 0 0 1-3-3V5a1.5 1.5 0 0 1 1.5-1.5Z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 18a3 3 0 0 1 3-3h12M9 8h5M9 11h5"/>
+                                    </svg>
+                                    <span>Recipes</span>
+                                </a>
+                                
+                                
+                                <div class="border-t border-line my-1"></div>
+                                
+                                
+                                
+                                <button onclick="showShortcutsHelp(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Keyboard Shortcuts</span>
+                                </button>
+                                <button onclick="toggleTheme(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                                    <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
+                                    <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                                    <span>Toggle Theme</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+            
+<div>
+    <nav class="mb-4">
+        <ol class="flex items-center space-x-2 text-sm text-muted">
+            <li><a href="./index.html" class="hover:text-text">Recipes</a></li>
+        </ol>
+    </nav>
+
+    <div class="mb-8">
+        <h1 class="text-display font-bold text-text">Tags</h1>
+        
+        <p class="text-sm text-muted mt-1">29 tags</p>
+        
+    </div>
+
+    
+
+    
+    <h2 class="text-title font-bold text-text mb-4">Popular</h2>
+    
+    <ul id="tag-collections" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+        
+        <li class="flex">
+            <a href="./tag/baking.html" class="collection-card" data-tag="baking">
+                
+                <div class="tag-mosaic" data-count="4" aria-hidden="true">
+                    
+                    <img src="https://food.fnr.sndimg.com/content/dam/images/food/fullset/2006/12/11/0/12Days_Chocolate_Chip_Cooki.jpg.rend.hgtvcom.1280.1280.suffix/1391394585748.webp" alt="" loading="lazy">
+                    
+                    <img src="http://static1.squarespace.com/static/63cdc8f90de33a009e0349bf/63cde38cbd14d66a8de2e196/657b9ae6472ce742541181b2/1791934595353/Website+Pecan+Pie.JPG?format=1500w" alt="" loading="lazy">
+                    
+                    <img src="https://altonbrown.com/wp-content/uploads/2020/08/IMG_1623-scaled.jpeg" alt="" loading="lazy">
+                    
+                    <img src="https://food.fnr.sndimg.com/content/dam/images/food/fullset/2014/3/13/1/FNK_Tres-Leches-Cake-with-Dulce-de-Leche-Frosting-Slice_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1394832864794.webp" alt="" loading="lazy">
+                    
+                </div>
+                
+                <div class="p-5">
+                    
+                    <h3 class="recipe-card-title mb-0">#Baking</h3>
+                    
+                    <p class="text-sm text-faint mb-2">4 recipes</p>
+                    <p class="collection-recipes">Chocolate Chip Cookies · Texas Pecan Pie · The Apple Pie <span class="text-faint">+1</span></p>
+                </div>
+            </a>
+        </li>
+        
+        <li class="flex">
+            <a href="./tag/dessert.html" class="collection-card" data-tag="dessert">
+                
+                <div class="tag-mosaic" data-count="2" aria-hidden="true">
+                    
+                    <img src="https://food.fnr.sndimg.com/content/dam/images/food/fullset/2006/12/11/0/12Days_Chocolate_Chip_Cooki.jpg.rend.hgtvcom.1280.1280.suffix/1391394585748.webp" alt="" loading="lazy">
+                    
+                    <img src="https://food.fnr.sndimg.com/content/dam/images/food/fullset/2014/3/13/1/FNK_Tres-Leches-Cake-with-Dulce-de-Leche-Frosting-Slice_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1394832864794.webp" alt="" loading="lazy">
+                    
+                </div>
+                
+                <div class="p-5">
+                    
+                    <h3 class="recipe-card-title mb-0">#Dessert</h3>
+                    
+                    <p class="text-sm text-faint mb-2">2 recipes</p>
+                    <p class="collection-recipes">Chocolate Chip Cookies · Tres Leches Cake with Dulce de Leche Frosting</p>
+                </div>
+            </a>
+        </li>
+        
+        <li class="flex">
+            <a href="./tag/desserts.html" class="collection-card" data-tag="desserts">
+                
+                <div class="tag-mosaic" data-count="2" aria-hidden="true">
+                    
+                    <img src="http://static1.squarespace.com/static/63cdc8f90de33a009e0349bf/63cde38cbd14d66a8de2e196/657b9ae6472ce742541181b2/1791934595353/Website+Pecan+Pie.JPG?format=1500w" alt="" loading="lazy">
+                    
+                    <img src="https://altonbrown.com/wp-content/uploads/2020/08/IMG_1623-scaled.jpeg" alt="" loading="lazy">
+                    
+                </div>
+                
+                <div class="p-5">
+                    
+                    <h3 class="recipe-card-title mb-0">#Desserts</h3>
+                    
+                    <p class="text-sm text-faint mb-2">2 recipes</p>
+                    <p class="collection-recipes">Texas Pecan Pie · The Apple Pie</p>
+                </div>
+            </a>
+        </li>
+        
+        <li class="flex">
+            <a href="./tag/fall.html" class="collection-card" data-tag="fall">
+                
+                <div class="tag-mosaic" data-count="2" aria-hidden="true">
+                    
+                    <img src="http://static1.squarespace.com/static/63cdc8f90de33a009e0349bf/63cde38cbd14d66a8de2e196/657b9ae6472ce742541181b2/1791934595353/Website+Pecan+Pie.JPG?format=1500w" alt="" loading="lazy">
+                    
+                    <img src="https://altonbrown.com/wp-content/uploads/2020/08/IMG_1623-scaled.jpeg" alt="" loading="lazy">
+                    
+                </div>
+                
+                <div class="p-5">
+                    
+                    <h3 class="recipe-card-title mb-0">#Fall</h3>
+                    
+                    <p class="text-sm text-faint mb-2">2 recipes</p>
+                    <p class="collection-recipes">Texas Pecan Pie · The Apple Pie</p>
+                </div>
+            </a>
+        </li>
+        
+        <li class="flex">
+            <a href="./tag/holidays.html" class="collection-card" data-tag="holidays">
+                
+                <div class="tag-mosaic" data-count="2" aria-hidden="true">
+                    
+                    <img src="http://static1.squarespace.com/static/63cdc8f90de33a009e0349bf/63cde38cbd14d66a8de2e196/657b9ae6472ce742541181b2/1791934595353/Website+Pecan+Pie.JPG?format=1500w" alt="" loading="lazy">
+                    
+                    <img src="https://altonbrown.com/wp-content/uploads/2020/08/IMG_1623-scaled.jpeg" alt="" loading="lazy">
+                    
+                </div>
+                
+                <div class="p-5">
+                    
+                    <h3 class="recipe-card-title mb-0">#Holidays</h3>
+                    
+                    <p class="text-sm text-faint mb-2">2 recipes</p>
+                    <p class="collection-recipes">Texas Pecan Pie · The Apple Pie</p>
+                </div>
+            </a>
+        </li>
+        
+        <li class="flex">
+            <a href="./tag/publisher-tested.html" class="collection-card" data-tag="publisher-tested">
+                
+                <div class="tag-mosaic" data-count="1" aria-hidden="true">
+                    
+                    <img src="https://www.allrecipes.com/thmb/pHGOgGp7-V75VemXAENFGTmMA6Y=/1500x0/filters:no_upscale():max_bytes(150000):strip_icc()/ar-240314-grandma-ruths-snickerdoodle-cookies-ddmfs-beauty-096-922c6af222164754a73f8ecba34e4da9.jpg" alt="" loading="lazy">
+                    
+                </div>
+                
+                <div class="p-5">
+                    
+                    <h3 class="recipe-card-title mb-0">#publisher-tested</h3>
+                    
+                    <p class="text-sm text-faint mb-2">2 recipes</p>
+                    <p class="collection-recipes">Grandma Ruth’s Easy Snickerdoodle Cookies · Snickerdoobles</p>
+                </div>
+            </a>
+        </li>
+        
+    </ul>
+
+    
+    <section id="all-tags" aria-labelledby="all-tags-title">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 id="all-tags-title" class="text-title font-bold text-text">All tags</h2>
+            <div class="flex flex-wrap items-center gap-2"><input type="search" id="tags-filter" autocomplete="off" hidden
+                       placeholder="Filter tags" aria-label="Filter tags"
+                       class="w-full sm:w-56 h-10 px-3 rounded-[var(--radius-control)] border border-line-strong bg-surface text-text focus:outline-none focus:border-accent">
+                <div id="tags-order" class="flex items-center gap-1" role="group" aria-label="Order" hidden>
+                    <button type="button" class="nav-pill active" data-order="name" aria-pressed="true">A–Z</button>
+                    <button type="button" class="nav-pill" data-order="count" aria-pressed="false">Most used</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="tags-list" class="space-y-3">
+            
+            <div class="tag-letter-row" data-letter="A">
+                <h3 class="tag-letter">A</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="American">
+                        <a href="./tag/american.html" class="metadata-pill tag-link gap-2">
+                            <span>#American</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="apple crumble pie">
+                        <a href="./tag/apple%20crumble%20pie.html" class="metadata-pill tag-link gap-2">
+                            <span>#apple crumble pie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="B">
+                <h3 class="tag-letter">B</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Baking">
+                        <a href="./tag/baking.html" class="metadata-pill tag-link gap-2">
+                            <span>#Baking</span>
+                            <span class="text-faint tabular-nums">4</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="C">
+                <h3 class="tag-letter">C</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Cake">
+                        <a href="./tag/cake.html" class="metadata-pill tag-link gap-2">
+                            <span>#Cake</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Chocolate Chip Cookie">
+                        <a href="./tag/chocolate%20chip%20cookie.html" class="metadata-pill tag-link gap-2">
+                            <span>#Chocolate Chip Cookie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Chocolate Cookie Recipes">
+                        <a href="./tag/chocolate%20cookie%20recipes.html" class="metadata-pill tag-link gap-2">
+                            <span>#Chocolate Cookie Recipes</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Christmas">
+                        <a href="./tag/christmas.html" class="metadata-pill tag-link gap-2">
+                            <span>#Christmas</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Christmas Cookie">
+                        <a href="./tag/christmas%20cookie.html" class="metadata-pill tag-link gap-2">
+                            <span>#Christmas Cookie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Christmas cookies">
+                        <a href="./tag/christmas%20cookies.html" class="metadata-pill tag-link gap-2">
+                            <span>#Christmas cookies</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Cookie">
+                        <a href="./tag/cookie.html" class="metadata-pill tag-link gap-2">
+                            <span>#Cookie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="cookies">
+                        <a href="./tag/cookies.html" class="metadata-pill tag-link gap-2">
+                            <span>#cookies</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="D">
+                <h3 class="tag-letter">D</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Dessert">
+                        <a href="./tag/dessert.html" class="metadata-pill tag-link gap-2">
+                            <span>#Dessert</span>
+                            <span class="text-faint tabular-nums">2</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Desserts">
+                        <a href="./tag/desserts.html" class="metadata-pill tag-link gap-2">
+                            <span>#Desserts</span>
+                            <span class="text-faint tabular-nums">2</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="E">
+                <h3 class="tag-letter">E</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Easy Baking">
+                        <a href="./tag/easy%20baking.html" class="metadata-pill tag-link gap-2">
+                            <span>#Easy Baking</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Easy Dessert Recipes">
+                        <a href="./tag/easy%20dessert%20recipes.html" class="metadata-pill tag-link gap-2">
+                            <span>#Easy Dessert Recipes</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="F">
+                <h3 class="tag-letter">F</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Fall">
+                        <a href="./tag/fall.html" class="metadata-pill tag-link gap-2">
+                            <span>#Fall</span>
+                            <span class="text-faint tabular-nums">2</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Fruit">
+                        <a href="./tag/fruit.html" class="metadata-pill tag-link gap-2">
+                            <span>#Fruit</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="H">
+                <h3 class="tag-letter">H</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Holidays">
+                        <a href="./tag/holidays.html" class="metadata-pill tag-link gap-2">
+                            <span>#Holidays</span>
+                            <span class="text-faint tabular-nums">2</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="K">
+                <h3 class="tag-letter">K</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Kid-Friendly">
+                        <a href="./tag/kid-friendly.html" class="metadata-pill tag-link gap-2">
+                            <span>#Kid-Friendly</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="L">
+                <h3 class="tag-letter">L</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Low Sodium">
+                        <a href="./tag/low%20sodium.html" class="metadata-pill tag-link gap-2">
+                            <span>#Low Sodium</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="P">
+                <h3 class="tag-letter">P</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="peanut butter">
+                        <a href="./tag/peanut%20butter.html" class="metadata-pill tag-link gap-2">
+                            <span>#peanut butter</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="peanut butter cookies">
+                        <a href="./tag/peanut%20butter%20cookies.html" class="metadata-pill tag-link gap-2">
+                            <span>#peanut butter cookies</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="Pecan Pie">
+                        <a href="./tag/pecan%20pie.html" class="metadata-pill tag-link gap-2">
+                            <span>#Pecan Pie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="publisher-tested">
+                        <a href="./tag/publisher-tested.html" class="metadata-pill tag-link gap-2">
+                            <span>#publisher-tested</span>
+                            <span class="text-faint tabular-nums">2</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="S">
+                <h3 class="tag-letter">S</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="salted caramel apple pie">
+                        <a href="./tag/salted%20caramel%20apple%20pie.html" class="metadata-pill tag-link gap-2">
+                            <span>#salted caramel apple pie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="snickerdoodles">
+                        <a href="./tag/snickerdoodles.html" class="metadata-pill tag-link gap-2">
+                            <span>#snickerdoodles</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="sweet potato pie">
+                        <a href="./tag/sweet%20potato%20pie.html" class="metadata-pill tag-link gap-2">
+                            <span>#sweet potato pie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+            <div class="tag-letter-row" data-letter="T">
+                <h3 class="tag-letter">T</h3>
+                <ul class="flex flex-wrap gap-2">
+                    
+                    <li data-name="Thanksgiving">
+                        <a href="./tag/thanksgiving.html" class="metadata-pill tag-link gap-2">
+                            <span>#Thanksgiving</span>
+                            <span class="text-faint tabular-nums">2</span>
+                        </a>
+                    </li>
+                    
+                    <li data-name="The Apple Pie">
+                        <a href="./tag/the%20apple%20pie.html" class="metadata-pill tag-link gap-2">
+                            <span>#The Apple Pie</span>
+                            <span class="text-faint tabular-nums">1</span>
+                        </a>
+                    </li>
+                    
+                </ul>
+            </div>
+            
+        </div>
+
+        <ul id="tags-by-count" class="flex flex-wrap gap-2" hidden>
+            
+            <li data-name="Baking">
+                <a href="./tag/baking.html" class="metadata-pill tag-link gap-2">
+                    <span>#Baking</span>
+                    <span class="text-faint tabular-nums">4</span>
+                </a>
+            </li>
+            
+            <li data-name="Dessert">
+                <a href="./tag/dessert.html" class="metadata-pill tag-link gap-2">
+                    <span>#Dessert</span>
+                    <span class="text-faint tabular-nums">2</span>
+                </a>
+            </li>
+            
+            <li data-name="Desserts">
+                <a href="./tag/desserts.html" class="metadata-pill tag-link gap-2">
+                    <span>#Desserts</span>
+                    <span class="text-faint tabular-nums">2</span>
+                </a>
+            </li>
+            
+            <li data-name="Fall">
+                <a href="./tag/fall.html" class="metadata-pill tag-link gap-2">
+                    <span>#Fall</span>
+                    <span class="text-faint tabular-nums">2</span>
+                </a>
+            </li>
+            
+            <li data-name="Holidays">
+                <a href="./tag/holidays.html" class="metadata-pill tag-link gap-2">
+                    <span>#Holidays</span>
+                    <span class="text-faint tabular-nums">2</span>
+                </a>
+            </li>
+            
+            <li data-name="publisher-tested">
+                <a href="./tag/publisher-tested.html" class="metadata-pill tag-link gap-2">
+                    <span>#publisher-tested</span>
+                    <span class="text-faint tabular-nums">2</span>
+                </a>
+            </li>
+            
+            <li data-name="Thanksgiving">
+                <a href="./tag/thanksgiving.html" class="metadata-pill tag-link gap-2">
+                    <span>#Thanksgiving</span>
+                    <span class="text-faint tabular-nums">2</span>
+                </a>
+            </li>
+            
+            <li data-name="American">
+                <a href="./tag/american.html" class="metadata-pill tag-link gap-2">
+                    <span>#American</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="apple crumble pie">
+                <a href="./tag/apple%20crumble%20pie.html" class="metadata-pill tag-link gap-2">
+                    <span>#apple crumble pie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Cake">
+                <a href="./tag/cake.html" class="metadata-pill tag-link gap-2">
+                    <span>#Cake</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Chocolate Chip Cookie">
+                <a href="./tag/chocolate%20chip%20cookie.html" class="metadata-pill tag-link gap-2">
+                    <span>#Chocolate Chip Cookie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Chocolate Cookie Recipes">
+                <a href="./tag/chocolate%20cookie%20recipes.html" class="metadata-pill tag-link gap-2">
+                    <span>#Chocolate Cookie Recipes</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Christmas">
+                <a href="./tag/christmas.html" class="metadata-pill tag-link gap-2">
+                    <span>#Christmas</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Christmas Cookie">
+                <a href="./tag/christmas%20cookie.html" class="metadata-pill tag-link gap-2">
+                    <span>#Christmas Cookie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Christmas cookies">
+                <a href="./tag/christmas%20cookies.html" class="metadata-pill tag-link gap-2">
+                    <span>#Christmas cookies</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Cookie">
+                <a href="./tag/cookie.html" class="metadata-pill tag-link gap-2">
+                    <span>#Cookie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="cookies">
+                <a href="./tag/cookies.html" class="metadata-pill tag-link gap-2">
+                    <span>#cookies</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Easy Baking">
+                <a href="./tag/easy%20baking.html" class="metadata-pill tag-link gap-2">
+                    <span>#Easy Baking</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Easy Dessert Recipes">
+                <a href="./tag/easy%20dessert%20recipes.html" class="metadata-pill tag-link gap-2">
+                    <span>#Easy Dessert Recipes</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Fruit">
+                <a href="./tag/fruit.html" class="metadata-pill tag-link gap-2">
+                    <span>#Fruit</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Kid-Friendly">
+                <a href="./tag/kid-friendly.html" class="metadata-pill tag-link gap-2">
+                    <span>#Kid-Friendly</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Low Sodium">
+                <a href="./tag/low%20sodium.html" class="metadata-pill tag-link gap-2">
+                    <span>#Low Sodium</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="peanut butter">
+                <a href="./tag/peanut%20butter.html" class="metadata-pill tag-link gap-2">
+                    <span>#peanut butter</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="peanut butter cookies">
+                <a href="./tag/peanut%20butter%20cookies.html" class="metadata-pill tag-link gap-2">
+                    <span>#peanut butter cookies</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="Pecan Pie">
+                <a href="./tag/pecan%20pie.html" class="metadata-pill tag-link gap-2">
+                    <span>#Pecan Pie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="salted caramel apple pie">
+                <a href="./tag/salted%20caramel%20apple%20pie.html" class="metadata-pill tag-link gap-2">
+                    <span>#salted caramel apple pie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="snickerdoodles">
+                <a href="./tag/snickerdoodles.html" class="metadata-pill tag-link gap-2">
+                    <span>#snickerdoodles</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="sweet potato pie">
+                <a href="./tag/sweet%20potato%20pie.html" class="metadata-pill tag-link gap-2">
+                    <span>#sweet potato pie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+            <li data-name="The Apple Pie">
+                <a href="./tag/the%20apple%20pie.html" class="metadata-pill tag-link gap-2">
+                    <span>#The Apple Pie</span>
+                    <span class="text-faint tabular-nums">1</span>
+                </a>
+            </li>
+            
+        </ul>
+
+        <p id="tags-filter-empty" class="text-faint py-4" hidden>No tag matches this filter.</p>
+    </section>
+    
+
+    
+</div>
+
+        </main>
+
+        
+
+        
+        <footer class="mt-12 mb-6 text-center text-sm text-faint print:hidden">
+            Built with
+            <a href="https://cooklang.org/cli/" class="text-accent-text hover:underline" target="_blank" rel="noopener">CookCLI</a>
+            
+        </footer>
+        
+    </div>
+
+    <script>
+        // Theme toggle function
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', newTheme);
+        }
+    </script>
+
+    
+    <script>window.__PREFIX__ = ".";</script>
+    <script src="./static/js/search.js"></script>
+    
+
+    <!-- URL prefix for JavaScript -->
+    <script>
+        window.__PREFIX__ = ".";
+        window.__STATIC_MODE__ = true;
+        window.__STRINGS__ = { close: "Close" };
+        // Bring the visitor back to this page after signing in.
+        document.querySelectorAll('[data-login-link]').forEach((link) => {
+            const prefix = window.__PREFIX__;
+            const path = location.pathname.startsWith(prefix)
+                ? location.pathname.slice(prefix.length)
+                : location.pathname;
+            if (path === '/login') return;
+            link.href = `${prefix}/login?next=${encodeURIComponent((path || '/') + location.search)}`;
+        });
+    </script>
+
+    <!-- Keyboard shortcuts -->
+    <script src="./static/js/keyboard-shortcuts.js"></script>
+    <!-- Expose showShortcutsHelp globally for the help button -->
+    <script>
+        // showShortcutsHelp is defined in keyboard-shortcuts.js
+        // This ensures it's available for the onclick handler
+        if (typeof showShortcutsHelp === 'undefined') {
+            window.showShortcutsHelp = function() {
+                console.warn('Keyboard shortcuts not loaded');
+            };
+        }
+    </script>
+
+    
+
+<script>
+// Filtering the list of every tag by name, and ordering it A–Z (by letter)
+// or most used first. Both lists are in the page; this shows one.
+(function () {
+    const filter = document.getElementById('tags-filter');
+    const order = document.getElementById('tags-order');
+    const byName = document.getElementById('tags-list');
+    const byCount = document.getElementById('tags-by-count');
+    const empty = document.getElementById('tags-filter-empty');
+    if (!filter || !order || !byName || !byCount) return;
+    const STORE_KEY = 'tags-order';
+
+    let current = 'name';
+    try {
+        if (sessionStorage.getItem(STORE_KEY) === 'count') current = 'count';
+    } catch (e) {
+        // Private browsing: start A–Z.
+    }
+
+    // Case and accents aside, so "creme" finds "Crème".
+    const fold = text => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    function apply() {
+        for (const button of order.querySelectorAll('[data-order]')) {
+            const on = button.dataset.order === current;
+            button.classList.toggle('active', on);
+            button.setAttribute('aria-pressed', on ? 'true' : 'false');
+        }
+        byName.hidden = current !== 'name';
+        byCount.hidden = current !== 'count';
+
+        const query = fold(filter.value.trim());
+        let any = false;
+        for (const item of document.querySelectorAll('#tags-list li, #tags-by-count li')) {
+            const match = !query || fold(item.dataset.name || '').includes(query);
+            item.hidden = !match;
+            if (match) any = true;
+        }
+        for (const row of byName.querySelectorAll('.tag-letter-row')) {
+            row.hidden = !row.querySelector('li:not([hidden])');
+        }
+        if (empty) empty.hidden = any;
+    }
+
+    for (const button of order.querySelectorAll('[data-order]')) {
+        button.addEventListener('click', () => {
+            current = button.dataset.order;
+            try {
+                sessionStorage.setItem(STORE_KEY, current);
+            } catch (e) {
+                // The order just does not survive navigation.
+            }
+            apply();
+        });
+    }
+    filter.addEventListener('input', apply);
+
+    filter.hidden = false;
+    order.hidden = false;
+    apply();
+})();
+</script>
+
+
+</body>
+</html>

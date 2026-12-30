@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en-US" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tres Leches Cake with Dulce de Leche Frosting - Cook</title>
+    <link rel="icon" type="image/x-icon" href="../../static/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../static/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../static/apple-touch-icon.png">
+    <link rel="manifest" href="../../static/site.webmanifest">
+    
+    <link href="../../static/css/output.css" rel="stylesheet">
+    <script>
+        // Check for saved theme preference, or check for prefers-color-scheme, or default to light
+        const theme = localStorage.getItem('theme')
+            || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        // False for a guest, or a role below shopper, on a server that requires signing in.
+        window.__CAN_EDIT_LISTS__ = true;
+        // `--recipes-only` and nobody signed in: no shopping list or pantry.
+        window.__RECIPES_ONLY__ = false;
+    </script>
+    <script src="../../static/js/list-chip.js" defer></script>
+    
+    <style>
+        .viewport {
+            width: 100%;
+            max-width: 72rem;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Search result keyboard selection. --surface-sunk alone is barely
+           visible against --surface in dark mode, so the accent bar carries
+           the signal. */
+        #search-results a.search-selected {
+            background: var(--accent-soft);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        @media print {
+            /* Token values are reset to light in input.css; this resets the
+               browser's own defaults so unstyled text is dark too. */
+            html.dark, html {
+                color-scheme: light !important;
+            }
+
+            * {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            body {
+                background: white !important;
+                margin: 0;
+                padding: 0;
+            }
+
+            .viewport {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Hide navigation and non-essential elements */
+            nav, #search-container, #search-input, #search-results, .print\:hidden, .breadcrumb {
+                display: none !important;
+            }
+
+            /* Hide all navigation links */
+            a[href="../../"] {
+                display: none !important;
+            }
+
+            /* Recipe layout for print: one column */
+            .grid {
+                display: block !important;
+            }
+
+            .md\:col-span-1, .md\:col-span-2 {
+                page-break-inside: avoid;
+                width: 100% !important;
+            }
+
+            /* Square corners on paper */
+            .card, .step-box, .ingredient-row, .recipe-note, .rounded-xl {
+                border-radius: 0 !important;
+            }
+
+            /* Step numbers */
+            .step-number {
+                background: #000 !important;
+                color: #fff !important;
+            }
+
+            /* Images */
+            img {
+                max-height: 300px !important;
+                max-width: 100% !important;
+                height: auto !important;
+                object-fit: contain !important;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+
+            /* Recipe sections on same page if possible */
+            h2, h3 {
+                page-break-after: avoid;
+            }
+
+            ol, ul {
+                page-break-inside: avoid;
+            }
+
+            /* Compact spacing */
+            .mb-8, .mb-6, .mb-4 {
+                margin-bottom: 0.5rem !important;
+            }
+
+            .p-6 {
+                padding: 0.5rem !important;
+            }
+
+            /* Recipe header */
+            h1 {
+                color: #000 !important;
+                font-size: 1.5rem !important;
+                margin-bottom: 0 !important;
+            }
+
+            /* Shopping list print styles */
+            .lg\:w-2\/5, .xl\:w-1\/3 {
+                display: none !important;
+            }
+
+            #shopping-list-results {
+                font-size: 11pt !important;
+                line-height: 1.2 !important;
+            }
+
+            #shopping-list-results input[type="checkbox"] {
+                display: none !important;
+            }
+
+            #shopping-list-results li .flex-1 {
+                width: auto !important;
+                flex: 1 1 0% !important;
+            }
+
+            #shopping-list-results label {
+                cursor: default !important;
+            }
+
+            #shopping-list-results h2 {
+                font-size: 11pt !important;
+                color: #000 !important;
+                margin-bottom: 0 !important;
+            }
+
+            #shopping-list-results .space-y-2 > * + *,
+            #shopping-list-results ul > * + * {
+                margin-top: 0 !important;
+            }
+
+            #shopping-list-results li {
+                padding: 0 !important;
+                line-height: 1.3 !important;
+                border-bottom: 1px dotted #ccc;
+            }
+
+            #shopping-list-results .card {
+                margin-bottom: 0.15rem !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            /* Menu print styles */
+            #menu-content {
+                font-size: 10pt !important;
+                line-height: 1.4 !important;
+            }
+
+            #menu-content h1 {
+                font-size: 14pt !important;
+                margin-bottom: 0.25rem !important;
+                color: #000 !important;
+            }
+
+            #menu-content .space-y-6 > * + * {
+                margin-top: 0.3rem !important;
+            }
+
+            #menu-content .menu-section {
+                border: 1px solid #ccc !important;
+                border-radius: 0 !important;
+                page-break-inside: avoid;
+            }
+
+            #menu-content .menu-section-header {
+                background: #eee !important;
+                color: #000 !important;
+                padding: 0.15rem 0.5rem !important;
+            }
+
+            #menu-content .menu-section-header h2 {
+                font-size: 11pt !important;
+                color: #000 !important;
+            }
+
+            #menu-content .menu-section-body {
+                padding: 0.25rem 0.5rem !important;
+            }
+
+            #menu-content .menu-section-body .space-y-2 > * + *,
+            #menu-content .menu-section-body > * + * {
+                margin-top: 0.05rem !important;
+            }
+
+            #menu-content .menu-section-body h3 {
+                font-size: 10pt !important;
+                margin-top: 0.2rem !important;
+                margin-bottom: 0 !important;
+            }
+
+            #menu-content .menu-section-body .pl-6 {
+                padding-left: 1rem !important;
+            }
+
+            /* Preserve word spacing in flex lines */
+            #menu-content .menu-section-body .flex {
+                gap: 0.25em !important;
+            }
+
+            #menu-content .ingredient-badge {
+                font-weight: bold !important;
+                color: #000 !important;
+            }
+
+            #menu-content a {
+                color: #000 !important;
+                text-decoration: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-bg text-text">
+    <div class="viewport">
+        <nav class="nav-card relative">
+            <div class="px-3 lg:px-6 py-4 relative">
+                <div class="flex items-center justify-between flex-wrap gap-y-3">
+                    <a href="../../index.html" class="order-1 hidden md:flex items-center space-x-2">
+                        <img src="../../static/android-chrome-192x192.png" alt="Cook" class="brand-mark h-8 w-8 rounded-md" width="32" height="32">
+                    </a>
+
+                    <div class="relative z-50 order-2 flex-1 min-w-0 mr-2 md:ml-2 md:mr-4" id="search-container">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-faint" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        
+                        <input type="text"
+                               id="search-input"
+                               
+                               placeholder="Search recipes..."
+                               aria-label="Search recipes"
+                               class="search-input">
+                        
+                        <div id="search-results"
+                             class="absolute top-full mt-2 w-full card shadow-[var(--shadow-overlay)] hidden max-h-96 overflow-y-auto"
+                             style="z-index: 9999;">
+                        </div>
+                    </div>
+
+                    <div class="order-3 flex items-center gap-1 lg:gap-2">
+                        
+                        <div class="hidden md:flex items-center gap-1 mr-2 lg:mr-4">
+                            <a href="../../index.html"
+                               class="nav-pill active">
+                                Recipes
+                            </a>
+                            
+                            
+                        </div>
+                        
+                        <!-- Inline buttons on md+ screens -->
+                        
+                        <button onclick="showShortcutsHelp()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </button>
+                        <button onclick="toggleTheme()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="Toggle theme">
+                            <svg class="hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <svg class="block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- Overflow menu for small screens -->
+                        <div class="relative md:hidden ml-auto" id="more-menu-container">
+                            <button onclick="document.getElementById('more-dropdown').classList.toggle('hidden')" class="icon-btn" aria-label="More options">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                </svg>
+                            </button>
+                            <div id="more-dropdown" class="hidden absolute right-0 mt-2 w-56 card shadow-[var(--shadow-overlay)] z-50 py-1">
+                                
+                                <a href="../../index.html" class="menu-item active">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 3.5h12a2 2 0 0 1 2 2V21H7a3 3 0 0 1-3-3V5a1.5 1.5 0 0 1 1.5-1.5Z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 18a3 3 0 0 1 3-3h12M9 8h5M9 11h5"/>
+                                    </svg>
+                                    <span>Recipes</span>
+                                </a>
+                                
+                                
+                                <div class="border-t border-line my-1"></div>
+                                
+                                
+                                
+                                <button onclick="showShortcutsHelp(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Keyboard Shortcuts</span>
+                                </button>
+                                <button onclick="toggleTheme(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                                    <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
+                                    <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                                    <span>Toggle Theme</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+            
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","author":{"@type":"Person","name":"Food Network Kitchen"},"description":"This classic Latin American dessert is sweet, creamy and custardy — but with a new look and shape, because it's baked in a tube pan. Here, we top it with a whipped meringue frosting. If you have leftover cake, be sure to refrigerate it on a rimmed plate, as some of the sweet milk mixture will run out of the cake and puddle on the plate. The next day, just spoon some over the cake slices.","image":"https://food.fnr.sndimg.com/content/dam/images/food/fullset/2014/3/13/1/FNK_Tres-Leches-Cake-with-Dulce-de-Leche-Frosting-Slice_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1394832864794.webp","keywords":"Dessert, Cake, Baking","name":"Tres Leches Cake with Dulce de Leche Frosting","recipeCategory":"dessert","recipeIngredient":["1 cup all-purpose flour (spooned and leveled)","1/4 teaspoon baking powder","1 teaspoon cream of tartar","3 tablespoons dulce de leche","3 large egg whites (at room temperature)","6 large eggs","1 12-ounce can evaporated milk","pinch, 1/4 teaspoon fine salt","1 cup heavy cream","1 tablespoon, 2 teaspoon pure vanilla extract","2 1/4 cup sugar","1 14-ounce can sweetened condensed milk"],"recipeInstructions":[{"@type":"HowToStep","text":"Preheat the oven to 350 degrees F. Separate the eggs, putting the whites in one large bowl and the yolks in another."},{"@type":"HowToStep","text":"Add the cream of tartar to the whites, and beat with an electric mixer on medium-high until soft peaks form, about 3 minutes. Reduce the speed to low, and gradually add sugar. When all the sugar is in, turn the speed back up to medium-high and continue to beat until stiff, glossy peaks form, about 4 minutes."},{"@type":"HowToStep","text":"Add the remaining sugar and pure vanilla extract to the bowl with the yolks, and beat with the electric mixer until the mixture is pale yellow and very thick and a bit of the batter dropped on top of the rest sits there for a few seconds before sinking in, about 5 minutes. Sift the all-purpose flour, baking powder and fine salt over the mixture, and fold until blended. Fold in about 1/3 of the whites until the batter has lightened in texture. Fold in the remaining whites in two additions until smooth and no streaks of white remain. Pour the batter into an ungreased 10-inch tube pan."},{"@type":"HowToStep","text":"Bake until the cake is browned and the top springs back to the touch, about 35 minutes. Immediately turn the pan over onto a cooling rack, and let the cake cool completely in the pan. Run a thin spatula around the outside edge and the inside ring; gently working around the cake, pull with a spatula until it releases from the pan. Scrape out the crumbs from the bottom and sides of the pan (it doesn't have to be totally clean, but you don't want the crumbs to absorb the soaking milks), then put the cake back in the pan."},{"@type":"HowToStep","text":"Using a long skewer, poke holes all over the top of the cake (around 60 is good), going all the way to the bottom of the pan. Whisk together the sweetened condensed milk, evaporated milk, heavy cream and remaining pure vanilla extract in a medium bowl. Slowly pour the mixture over the cake, letting it run down the sides of the cake, making sure the cake is well coated. (It may seem like a lot of liquid, but be sure to use it all so the cake is moist throughout.) Cover and refrigerate for at least 6 hours or overnight."},{"@type":"HowToStep","text":"One hour before serving, remove the cake from the refrigerator and let stand at room temperature to warm slightly."},{"@type":"HowToStep","text":"Meanwhile, bring a few inches of water to a simmer in a medium saucepan. Set a large stainless-steel bowl over it (do not let the bowl touch the water); add the sugar, egg whites, 1/4 cup cold water, pure vanilla extract, cream of tartar and fine salt, and whisk until the ingredients are combined. Then, with the bowl still over the simmering water, beat with an electric mixer on medium-high speed until thick, glossy, stiff peaks form, 5 - 7 minutes. Remove the bowl from the heat, and let stand a few minutes."},{"@type":"HowToStep","text":"Run a thin spatula around the outer edge and the inside rim of the pan, gently pulling to release the cake. Turn it out onto a rimmed serving plate. Generously frost the top, the sides and the inside ring, using a small offset spatula or spoon. Microwave the dulce de leche in a small microwave-safe dish until it's loose enough to drizzle, about 8 seconds. Drizzle the cake with the dulce de leche, letting it gently drip down the sides."}],"recipeYield":"12"}</script>
+<div>
+    <nav class="mb-4 breadcrumb print:hidden">
+        <ol class="flex items-center space-x-2 text-sm text-muted">
+            <li><a href="../../index.html" class="hover:text-text">Recipes</a></li>
+            
+            <li class="flex items-center">
+                <span class="mx-2 text-faint">/</span>
+                
+                    <a href="../../directory/Cakes.html" class="hover:text-text">Cakes</a>
+                
+            </li>
+            
+            <li class="flex items-center">
+                <span class="mx-2 text-faint">/</span>
+                
+                    <span class="text-text">Tres Leches Cake with Dulce de Leche Frosting</span>
+                
+            </li>
+            
+        </ol>
+    </nav>
+
+    <div class="mb-8">
+        <!-- Recipe image if available -->
+        
+        <div class="mb-6 max-w-4xl mx-auto flex justify-center">
+            <img src="https://food.fnr.sndimg.com/content/dam/images/food/fullset/2014/3/13/1/FNK_Tres-Leches-Cake-with-Dulce-de-Leche-Frosting-Slice_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1394832864794.webp" alt="Tres Leches Cake with Dulce de Leche Frosting" class="rounded-xl shadow-[var(--shadow-card)] max-w-full h-auto max-h-[500px]">
+        </div>
+        
+
+        <!-- Title bar with scale and shopping list button -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 print:flex-row print:items-center">
+            <h1 class="text-display font-bold text-text print:text-2xl">
+                Tres Leches Cake with Dulce de Leche Frosting
+            </h1>
+            
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 print:hidden">
+                
+                <button id="start-cooking-btn" onclick="startCookingMode()" class="btn btn-primary" title="Start Cooking">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="hidden lg:inline">Cook</span>
+                </button>
+                
+                <a href="../../recipe/Cakes/Tres Leches Cake with Dulce de Leche Frosting.cook" download class="btn" title="Download .cook source">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+                    </svg>
+                    <span class="hidden lg:inline">.cook</span>
+                </a>
+                
+            </div>
+        </div>
+
+        <!-- Recipe info section -->
+        <div class="space-y-4">
+            <!-- Tags row -->
+            
+            <div class="flex flex-wrap gap-2">
+                
+                <a href="../../tag/dessert.html" class="tag tag-link">#Dessert</a>
+                
+                <a href="../../tag/cake.html" class="tag tag-link">#Cake</a>
+                
+                <a href="../../tag/baking.html" class="tag tag-link">#Baking</a>
+                
+            </div>
+            
+
+            
+
+            <!-- Description if present -->
+            
+            <div class="recipe-note">
+                <p class="m-0">This classic Latin American dessert is sweet, creamy and custardy — but with a new look and shape, because it&#x27;s baked in a tube pan. Here, we top it with a whipped meringue frosting. If you have leftover cake, be sure to refrigerate it on a rimmed plate, as some of the sweet milk mixture will run out of the cake and puddle on the plate. The next day, just spoon some over the cake slices.</p>
+            </div>
+            
+
+            <!-- Metadata row -->
+            <div id="metadata-container" class="flex flex-wrap gap-3">
+                
+                <span class="metadata-pill metadata-servings">👥 12 servings</span>
+                
+                
+                
+                
+                
+                
+
+                
+                
+                
+                <span class="family-chip-wrap print:hidden">
+    <a href="../../detail/nutrition/Cakes/Tres%20Leches%20Cake%20with%20Dulce%20de%20Leche%20Frosting.html" class="family-chip" aria-describedby="family-tip-nutrition">
+        <span class="family-chip-main">
+            
+            <svg class="family-chip-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="nutri-arc nutri-arc-carb" cx="18" cy="18" r="15.9155" fill="none" stroke-width="7" stroke-dasharray="61.07 38.93" stroke-dashoffset="25.00"/><circle class="nutri-arc nutri-arc-fat" cx="18" cy="18" r="15.9155" fill="none" stroke-width="7" stroke-dasharray="29.77 70.23" stroke-dashoffset="-36.07"/><circle class="nutri-arc nutri-arc-prot" cx="18" cy="18" r="15.9155" fill="none" stroke-width="7" stroke-dasharray="9.16 90.84" stroke-dashoffset="-65.84"/></svg>
+            
+            <span><span class="sr-only">Nutrition: </span><b>390</b> kcal</span>
+        </span>
+        
+        
+    </a>
+    <div id="family-tip-nutrition" role="tooltip" class="family-chip-tip">
+        <div class="family-chip-tip-head">per serving</div>
+        
+        <div class="family-chip-tip-body">
+            
+            <svg class="family-chip-tip-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="nutri-arc nutri-arc-carb" cx="18" cy="18" r="15.9155" fill="none" stroke-width="6" stroke-dasharray="61.07 38.93" stroke-dashoffset="25.00"/><circle class="nutri-arc nutri-arc-fat" cx="18" cy="18" r="15.9155" fill="none" stroke-width="6" stroke-dasharray="29.77 70.23" stroke-dashoffset="-36.07"/><circle class="nutri-arc nutri-arc-prot" cx="18" cy="18" r="15.9155" fill="none" stroke-width="6" stroke-dasharray="9.16 90.84" stroke-dashoffset="-65.84"/></svg>
+            
+            <div class="family-chip-tip-macros">
+                
+                <div><span><i class="nutri-dot nutri-dot-fat"></i> Fat</span><b>13.0 g</b></div>
+                
+                <div><span><i class="nutri-dot nutri-dot-carb"></i> Carbohydrates</span><b>60.0 g</b></div>
+                
+                <div><span><i class="nutri-dot nutri-dot-prot"></i> Proteins</span><b>9.0 g</b></div>
+                
+            </div>
+        </div>
+        
+        
+        <a href="../../detail/nutrition/Cakes/Tres%20Leches%20Cake%20with%20Dulce%20de%20Leche%20Frosting.html" class="family-chip-open">Open the nutrition details &rarr;</a>
+    </div>
+</span>
+                
+
+                
+                
+
+                
+                <span class="metadata-pill metadata-course">🍽️ dessert</span>
+                
+
+                
+                
+
+                
+                
+
+                
+                
+
+                
+                
+
+                
+                <span class="metadata-pill metadata-author">👤 Food Network Kitchen</span>
+                
+
+                
+<span class="metadata-pill metadata-source">📖 <a href="https://www.foodnetwork.com/recipes/food-network-kitchen/tres-leches-cake-with-dulce-de-leche-frosting-3362473" class="text-info hover:underline ml-1" target="_blank" rel="noopener noreferrer">www.foodnetwork.com</a></span>
+
+
+                <!-- Custom metadata -->
+                
+
+                <!-- Metadata families (file, allergens, ...): one chip each -->
+                
+
+
+
+            </div>
+
+            
+        </div>
+    </div>
+
+    <div id="recipe-body" class="grid md:grid-cols-3 gap-8 mb-8">
+        <div class="md:col-span-1">
+            <div class="card p-6">
+                <h2 class="text-title font-bold mb-4 text-accent-text">🥘 Ingredients</h2>
+                
+                <!-- Display ingredients grouped by section -->
+                
+                
+                
+                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">Cake</h3>
+                
+                <ul class="ingredient-list space-y-3 mb-4">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">all-purpose flour</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">baking powder</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">cream of tartar</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/2 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">eggs</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            6 large
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">evaporated milk</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 12-ounce can
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">fine salt</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">heavy cream</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">pure vanilla extract</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 tablespoon, 1 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">sugar</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">sweetened condensed milk</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 14-ounce can
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+                
+                
+                
+                
+                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">Frosting</h3>
+                
+                <ul class="ingredient-list space-y-3 mb-4">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">cream of tartar</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/2 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">egg whites</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: at room temperature">(at room temperature)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            3 large
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">fine salt</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            pinch
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">pure vanilla extract</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">sugar</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 1/4 cup
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+                
+                
+                
+                
+                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">To assemble</h3>
+                
+                <ul class="ingredient-list space-y-3 ">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">dulce de leche</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            3 tablespoons
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+                
+                
+                
+
+                
+                <h2 class="text-title font-bold mt-6 mb-4 text-text">🍳 Cookware</h2>
+                <ul class="cookware-list ingredient-list space-y-2">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            <span class="font-medium">10-inch tube pan</span>
+                            
+                            
+                        </div>
+                        
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            <span class="font-medium">medium saucepan</span>
+                            
+                            
+                        </div>
+                        
+                    </li>
+                    
+                </ul>
+                
+            </div>
+        </div>
+
+        <div class="md:col-span-2">
+            <div class="card p-6" data-recipe-path="Cakes/Tres Leches Cake with Dulce de Leche Frosting">
+                
+                
+                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">Cake</h2>
+                
+                <ol class="step-list space-y-4 ">
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">1</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Preheat the oven to 350 degrees F. Separate the 
+                                        <span class="ingredient-badge">eggs</span>
+                                        , putting the whites in one large bowl and the yolks in another.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            eggs: 6 large
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">2</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Add the 
+                                        <span class="ingredient-badge">cream of tartar</span>
+                                         to the whites, and beat with an electric mixer on medium-high until soft peaks form, about 
+                                        <span class="timer-badge" data-timer data-timer-key="0-2-3" data-seconds="180" data-display="3 minutes" data-section="Cake" data-step="2" role="button" tabindex="0">⏱️ 3 minutes</span>
+                                        . Reduce the speed to low, and gradually add 
+                                        <span class="ingredient-badge">sugar</span>
+                                        . When all the sugar is in, turn the speed back up to medium-high and continue to beat until stiff, glossy peaks form, about 
+                                        <span class="timer-badge" data-timer data-timer-key="0-2-7" data-seconds="240" data-display="4 minutes" data-section="Cake" data-step="2" role="button" tabindex="0">⏱️ 4 minutes</span>
+                                        .
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            cream of tartar: 1/2 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            sugar: 1/3 cup
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">3</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Add the remaining 
+                                        <span class="ingredient-badge">sugar</span>
+                                         and 
+                                        <span class="ingredient-badge">pure vanilla extract</span>
+                                         to the bowl with the yolks, and beat with the electric mixer until the mixture is pale yellow and very thick and a bit of the batter dropped on top of the rest sits there for a few seconds before sinking in, about 
+                                        <span class="timer-badge" data-timer data-timer-key="0-3-5" data-seconds="300" data-display="5 minutes" data-section="Cake" data-step="3" role="button" tabindex="0">⏱️ 5 minutes</span>
+                                        . Sift the 
+                                        <span class="ingredient-badge">all-purpose flour</span>
+                                        , 
+                                        <span class="ingredient-badge">baking powder</span>
+                                         and 
+                                        <span class="ingredient-badge">fine salt</span>
+                                         over the mixture, and fold until blended. Fold in about 1/3 of the whites until the batter has lightened in texture. Fold in the remaining whites in two additions until smooth and no streaks of white remain. Pour the batter into an ungreased 
+                                        <span class="cookware-badge">10-inch tube pan</span>
+                                        .
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            sugar: 2/3 cup,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            pure vanilla extract: 1 tablespoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            all-purpose flour: 1 cup <span class="italic text-faint break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            baking powder: 1/4 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            fine salt: 1/4 teaspoon
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">4</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Bake until the cake is browned and the top springs back to the touch, about 
+                                        <span class="timer-badge" data-timer data-timer-key="0-4-1" data-seconds="2100" data-display="35 minutes" data-section="Cake" data-step="4" role="button" tabindex="0">⏱️ 35 minutes</span>
+                                        . Immediately turn the pan over onto a cooling rack, and let the cake cool completely in the pan. Run a thin spatula around the outside edge and the inside ring; gently working around the cake, pull with a spatula until it releases from the pan. Scrape out the crumbs from the bottom and sides of the pan (it doesn&#x27;t have to be totally clean, but you don&#x27;t want the crumbs to absorb the soaking milks), then put the cake back in the pan.
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">5</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Using a long skewer, poke holes all over the top of the cake (around 60 is good), going all the way to the bottom of the pan. Whisk together the 
+                                        <span class="ingredient-badge">sweetened condensed milk</span>
+                                        , 
+                                        <span class="ingredient-badge">evaporated milk</span>
+                                        , 
+                                        <span class="ingredient-badge">heavy cream</span>
+                                         and remaining 
+                                        <span class="ingredient-badge">pure vanilla extract</span>
+                                         in a medium bowl. Slowly pour the mixture over the cake, letting it run down the sides of the cake, making sure the cake is well coated. (It may seem like a lot of liquid, but be sure to use it all so the cake is moist throughout.) Cover and refrigerate for at least 
+                                        <span class="timer-badge" data-timer data-timer-key="0-5-9" data-seconds="21600" data-display="6 hours" data-section="Cake" data-step="5" role="button" tabindex="0">⏱️ 6 hours</span>
+                                         or overnight.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            sweetened condensed milk: 1 14-ounce can,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            evaporated milk: 1 12-ounce can,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            heavy cream: 1 cup,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            pure vanilla extract: 1 teaspoon
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">6</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        One hour before serving, remove the cake from the refrigerator and let stand at room temperature to warm slightly.
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                </ol>
+                
+                
+                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">Frosting</h2>
+                
+                <ol class="step-list space-y-4 mt-4">
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">1</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Meanwhile, bring a few inches of water to a simmer in a 
+                                        <span class="cookware-badge">medium saucepan</span>
+                                        . Set a large stainless-steel bowl over it (do not let the bowl touch the water); add the 
+                                        <span class="ingredient-badge">sugar</span>
+                                        , 
+                                        <span class="ingredient-badge">egg whites</span>
+                                        , 1/4 cup cold water, 
+                                        <span class="ingredient-badge">pure vanilla extract</span>
+                                        , 
+                                        <span class="ingredient-badge">cream of tartar</span>
+                                         and 
+                                        <span class="ingredient-badge">fine salt</span>
+                                        , and whisk until the ingredients are combined. Then, with the bowl still over the simmering water, beat with an electric mixer on medium-high speed until thick, glossy, stiff peaks form, 
+                                        <span class="timer-badge">⏱️ 5 - 7 minutes</span>
+                                        . Remove the bowl from the heat, and let stand a few minutes.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            sugar: 1 1/4 cup,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            egg whites: 3 large <span class="italic text-faint break-words" aria-label="preparation: at room temperature">(at room temperature)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            pure vanilla extract: 1 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            cream of tartar: 1/2 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            fine salt: pinch
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                </ol>
+                
+                
+                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">To assemble</h2>
+                
+                <ol class="step-list space-y-4 mt-4">
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">1</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Run a thin spatula around the outer edge and the inside rim of the pan, gently pulling to release the cake. Turn it out onto a rimmed serving plate. Generously frost the top, the sides and the inside ring, using a small offset spatula or spoon. Microwave the 
+                                        <span class="ingredient-badge">dulce de leche</span>
+                                         in a small microwave-safe dish until it&#x27;s loose enough to drizzle, about 
+                                        <span class="timer-badge" data-timer data-timer-key="2-1-3" data-seconds="8" data-display="8 seconds" data-section="To assemble" data-step="1" role="button" tabindex="0">⏱️ 8 seconds</span>
+                                        . Drizzle the cake with the dulce de leche, letting it gently drip down the sides.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            dulce de leche: 3 tablespoons
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                </ol>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="cooking-mode-data" type="application/json">
+{"image":"https://food.fnr.sndimg.com/content/dam/images/food/fullset/2014/3/13/1/FNK_Tres-Leches-Cake-with-Dulce-de-Leche-Frosting-Slice_s4x3.jpg.rend.hgtvcom.1280.1280.suffix/1394832864794.webp","name":"Tres Leches Cake with Dulce de Leche Frosting","noteLabel":"Note","noteOptionalLabel":"({note}, optional)","optionalLabel":"(optional)","scale":1.0,"sections":[{"ingredients":[{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"1","unit":"cup"},{"name":"baking powder","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"cream of tartar","note":null,"optional":false,"quantity":"1/2","unit":"teaspoon"},{"name":"eggs","note":null,"optional":false,"quantity":"6","unit":"large"},{"name":"evaporated milk","note":null,"optional":false,"quantity":"1","unit":"12-ounce can"},{"name":"fine salt","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"heavy cream","note":null,"optional":false,"quantity":"1","unit":"cup"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"teaspoon"},{"name":"sugar","note":null,"optional":false,"quantity":"1/3","unit":"cup"},{"name":"sugar","note":null,"optional":false,"quantity":"2/3","unit":"cup"},{"name":"sweetened condensed milk","note":null,"optional":false,"quantity":"1","unit":"14-ounce can"}],"items":[{"globalNumber":1,"image":null,"ingredients":[{"name":"eggs","note":null,"optional":false,"quantity":"6","unit":"large"}],"number":1,"type":"step"},{"globalNumber":2,"image":null,"ingredients":[{"name":"cream of tartar","note":null,"optional":false,"quantity":"1/2","unit":"teaspoon"},{"name":"sugar","note":null,"optional":false,"quantity":"1/3","unit":"cup"}],"number":2,"type":"step"},{"globalNumber":3,"image":null,"ingredients":[{"name":"sugar","note":null,"optional":false,"quantity":"2/3","unit":"cup"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"1","unit":"cup"},{"name":"baking powder","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"fine salt","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"}],"number":3,"type":"step"},{"globalNumber":4,"image":null,"ingredients":[],"number":4,"type":"step"},{"globalNumber":5,"image":null,"ingredients":[{"name":"sweetened condensed milk","note":null,"optional":false,"quantity":"1","unit":"14-ounce can"},{"name":"evaporated milk","note":null,"optional":false,"quantity":"1","unit":"12-ounce can"},{"name":"heavy cream","note":null,"optional":false,"quantity":"1","unit":"cup"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"teaspoon"}],"number":5,"type":"step"},{"globalNumber":6,"image":null,"ingredients":[],"number":6,"type":"step"}],"name":"Cake","stepOffset":0},{"ingredients":[{"name":"cream of tartar","note":null,"optional":false,"quantity":"1/2","unit":"teaspoon"},{"name":"egg whites","note":"at room temperature","optional":false,"quantity":"3","unit":"large"},{"name":"fine salt","note":null,"optional":false,"quantity":"pinch","unit":null},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"teaspoon"},{"name":"sugar","note":null,"optional":false,"quantity":"1 1/4","unit":"cup"}],"items":[{"globalNumber":7,"image":null,"ingredients":[{"name":"sugar","note":null,"optional":false,"quantity":"1 1/4","unit":"cup"},{"name":"egg whites","note":"at room temperature","optional":false,"quantity":"3","unit":"large"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"teaspoon"},{"name":"cream of tartar","note":null,"optional":false,"quantity":"1/2","unit":"teaspoon"},{"name":"fine salt","note":null,"optional":false,"quantity":"pinch","unit":null}],"number":1,"type":"step"}],"name":"Frosting","stepOffset":6},{"ingredients":[{"name":"dulce de leche","note":null,"optional":false,"quantity":"3","unit":"tablespoons"}],"items":[{"globalNumber":8,"image":null,"ingredients":[{"name":"dulce de leche","note":null,"optional":false,"quantity":"3","unit":"tablespoons"}],"number":1,"type":"step"}],"name":"To assemble","stepOffset":7}]}
+</script>
+
+
+
+        </main>
+
+        
+
+        
+        <footer class="mt-12 mb-6 text-center text-sm text-faint print:hidden">
+            Built with
+            <a href="https://cooklang.org/cli/" class="text-accent-text hover:underline" target="_blank" rel="noopener">CookCLI</a>
+            
+        </footer>
+        
+    </div>
+
+    <script>
+        // Theme toggle function
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', newTheme);
+        }
+    </script>
+
+    
+    <script>window.__PREFIX__ = "../..";</script>
+    <script src="../../static/js/search.js"></script>
+    
+
+    <!-- URL prefix for JavaScript -->
+    <script>
+        window.__PREFIX__ = "../..";
+        window.__STATIC_MODE__ = true;
+        window.__STRINGS__ = { close: "Close" };
+        // Bring the visitor back to this page after signing in.
+        document.querySelectorAll('[data-login-link]').forEach((link) => {
+            const prefix = window.__PREFIX__;
+            const path = location.pathname.startsWith(prefix)
+                ? location.pathname.slice(prefix.length)
+                : location.pathname;
+            if (path === '/login') return;
+            link.href = `${prefix}/login?next=${encodeURIComponent((path || '/') + location.search)}`;
+        });
+    </script>
+
+    <!-- Keyboard shortcuts -->
+    <script src="../../static/js/keyboard-shortcuts.js"></script>
+    <!-- Expose showShortcutsHelp globally for the help button -->
+    <script>
+        // showShortcutsHelp is defined in keyboard-shortcuts.js
+        // This ensures it's available for the onclick handler
+        if (typeof showShortcutsHelp === 'undefined') {
+            window.showShortcutsHelp = function() {
+                console.warn('Keyboard shortcuts not loaded');
+            };
+        }
+    </script>
+
+    
+<link rel="stylesheet" href="../../static/css/cooking-mode.css">
+<script src="../../static/js/cooking-mode.js"></script>
+<script src="../../static/js/timers.js"></script>
+
+</body>
+</html>

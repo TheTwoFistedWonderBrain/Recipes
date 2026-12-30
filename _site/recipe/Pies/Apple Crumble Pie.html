@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en-US" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple Crumble Pie - Cook</title>
+    <link rel="icon" type="image/x-icon" href="../../static/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../static/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../static/favicon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../static/apple-touch-icon.png">
+    <link rel="manifest" href="../../static/site.webmanifest">
+    
+    <link href="../../static/css/output.css" rel="stylesheet">
+    <script>
+        // Check for saved theme preference, or check for prefers-color-scheme, or default to light
+        const theme = localStorage.getItem('theme')
+            || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        // False for a guest, or a role below shopper, on a server that requires signing in.
+        window.__CAN_EDIT_LISTS__ = true;
+        // `--recipes-only` and nobody signed in: no shopping list or pantry.
+        window.__RECIPES_ONLY__ = false;
+    </script>
+    <script src="../../static/js/list-chip.js" defer></script>
+    
+    <style>
+        .viewport {
+            width: 100%;
+            max-width: 72rem;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Search result keyboard selection. --surface-sunk alone is barely
+           visible against --surface in dark mode, so the accent bar carries
+           the signal. */
+        #search-results a.search-selected {
+            background: var(--accent-soft);
+            box-shadow: inset 3px 0 0 var(--accent);
+        }
+
+        @media print {
+            /* Token values are reset to light in input.css; this resets the
+               browser's own defaults so unstyled text is dark too. */
+            html.dark, html {
+                color-scheme: light !important;
+            }
+
+            * {
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            body {
+                background: white !important;
+                margin: 0;
+                padding: 0;
+            }
+
+            .viewport {
+                max-width: 100%;
+                margin: 0;
+                padding: 0;
+            }
+
+            /* Hide navigation and non-essential elements */
+            nav, #search-container, #search-input, #search-results, .print\:hidden, .breadcrumb {
+                display: none !important;
+            }
+
+            /* Hide all navigation links */
+            a[href="../../"] {
+                display: none !important;
+            }
+
+            /* Recipe layout for print: one column */
+            .grid {
+                display: block !important;
+            }
+
+            .md\:col-span-1, .md\:col-span-2 {
+                page-break-inside: avoid;
+                width: 100% !important;
+            }
+
+            /* Square corners on paper */
+            .card, .step-box, .ingredient-row, .recipe-note, .rounded-xl {
+                border-radius: 0 !important;
+            }
+
+            /* Step numbers */
+            .step-number {
+                background: #000 !important;
+                color: #fff !important;
+            }
+
+            /* Images */
+            img {
+                max-height: 300px !important;
+                max-width: 100% !important;
+                height: auto !important;
+                object-fit: contain !important;
+                page-break-inside: avoid;
+                page-break-after: avoid;
+            }
+
+            /* Recipe sections on same page if possible */
+            h2, h3 {
+                page-break-after: avoid;
+            }
+
+            ol, ul {
+                page-break-inside: avoid;
+            }
+
+            /* Compact spacing */
+            .mb-8, .mb-6, .mb-4 {
+                margin-bottom: 0.5rem !important;
+            }
+
+            .p-6 {
+                padding: 0.5rem !important;
+            }
+
+            /* Recipe header */
+            h1 {
+                color: #000 !important;
+                font-size: 1.5rem !important;
+                margin-bottom: 0 !important;
+            }
+
+            /* Shopping list print styles */
+            .lg\:w-2\/5, .xl\:w-1\/3 {
+                display: none !important;
+            }
+
+            #shopping-list-results {
+                font-size: 11pt !important;
+                line-height: 1.2 !important;
+            }
+
+            #shopping-list-results input[type="checkbox"] {
+                display: none !important;
+            }
+
+            #shopping-list-results li .flex-1 {
+                width: auto !important;
+                flex: 1 1 0% !important;
+            }
+
+            #shopping-list-results label {
+                cursor: default !important;
+            }
+
+            #shopping-list-results h2 {
+                font-size: 11pt !important;
+                color: #000 !important;
+                margin-bottom: 0 !important;
+            }
+
+            #shopping-list-results .space-y-2 > * + *,
+            #shopping-list-results ul > * + * {
+                margin-top: 0 !important;
+            }
+
+            #shopping-list-results li {
+                padding: 0 !important;
+                line-height: 1.3 !important;
+                border-bottom: 1px dotted #ccc;
+            }
+
+            #shopping-list-results .card {
+                margin-bottom: 0.15rem !important;
+                padding: 0 !important;
+                border: none !important;
+            }
+
+            /* Menu print styles */
+            #menu-content {
+                font-size: 10pt !important;
+                line-height: 1.4 !important;
+            }
+
+            #menu-content h1 {
+                font-size: 14pt !important;
+                margin-bottom: 0.25rem !important;
+                color: #000 !important;
+            }
+
+            #menu-content .space-y-6 > * + * {
+                margin-top: 0.3rem !important;
+            }
+
+            #menu-content .menu-section {
+                border: 1px solid #ccc !important;
+                border-radius: 0 !important;
+                page-break-inside: avoid;
+            }
+
+            #menu-content .menu-section-header {
+                background: #eee !important;
+                color: #000 !important;
+                padding: 0.15rem 0.5rem !important;
+            }
+
+            #menu-content .menu-section-header h2 {
+                font-size: 11pt !important;
+                color: #000 !important;
+            }
+
+            #menu-content .menu-section-body {
+                padding: 0.25rem 0.5rem !important;
+            }
+
+            #menu-content .menu-section-body .space-y-2 > * + *,
+            #menu-content .menu-section-body > * + * {
+                margin-top: 0.05rem !important;
+            }
+
+            #menu-content .menu-section-body h3 {
+                font-size: 10pt !important;
+                margin-top: 0.2rem !important;
+                margin-bottom: 0 !important;
+            }
+
+            #menu-content .menu-section-body .pl-6 {
+                padding-left: 1rem !important;
+            }
+
+            /* Preserve word spacing in flex lines */
+            #menu-content .menu-section-body .flex {
+                gap: 0.25em !important;
+            }
+
+            #menu-content .ingredient-badge {
+                font-weight: bold !important;
+                color: #000 !important;
+            }
+
+            #menu-content a {
+                color: #000 !important;
+                text-decoration: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-bg text-text">
+    <div class="viewport">
+        <nav class="nav-card relative">
+            <div class="px-3 lg:px-6 py-4 relative">
+                <div class="flex items-center justify-between flex-wrap gap-y-3">
+                    <a href="../../index.html" class="order-1 hidden md:flex items-center space-x-2">
+                        <img src="../../static/android-chrome-192x192.png" alt="Cook" class="brand-mark h-8 w-8 rounded-md" width="32" height="32">
+                    </a>
+
+                    <div class="relative z-50 order-2 flex-1 min-w-0 mr-2 md:ml-2 md:mr-4" id="search-container">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg class="h-5 w-5 text-faint" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+                        
+                        <input type="text"
+                               id="search-input"
+                               
+                               placeholder="Search recipes..."
+                               aria-label="Search recipes"
+                               class="search-input">
+                        
+                        <div id="search-results"
+                             class="absolute top-full mt-2 w-full card shadow-[var(--shadow-overlay)] hidden max-h-96 overflow-y-auto"
+                             style="z-index: 9999;">
+                        </div>
+                    </div>
+
+                    <div class="order-3 flex items-center gap-1 lg:gap-2">
+                        
+                        <div class="hidden md:flex items-center gap-1 mr-2 lg:mr-4">
+                            <a href="../../index.html"
+                               class="nav-pill active">
+                                Recipes
+                            </a>
+                            
+                            
+                        </div>
+                        
+                        <!-- Inline buttons on md+ screens -->
+                        
+                        <button onclick="showShortcutsHelp()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </button>
+                        <button onclick="toggleTheme()" class="icon-btn hidden md:inline-flex ml-2 print:hidden" aria-label="Toggle theme">
+                            <svg class="hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path>
+                            </svg>
+                            <svg class="block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path>
+                            </svg>
+                        </button>
+                        
+                        <!-- Overflow menu for small screens -->
+                        <div class="relative md:hidden ml-auto" id="more-menu-container">
+                            <button onclick="document.getElementById('more-dropdown').classList.toggle('hidden')" class="icon-btn" aria-label="More options">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path>
+                                </svg>
+                            </button>
+                            <div id="more-dropdown" class="hidden absolute right-0 mt-2 w-56 card shadow-[var(--shadow-overlay)] z-50 py-1">
+                                
+                                <a href="../../index.html" class="menu-item active">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5 3.5h12a2 2 0 0 1 2 2V21H7a3 3 0 0 1-3-3V5a1.5 1.5 0 0 1 1.5-1.5Z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M4 18a3 3 0 0 1 3-3h12M9 8h5M9 11h5"/>
+                                    </svg>
+                                    <span>Recipes</span>
+                                </a>
+                                
+                                
+                                <div class="border-t border-line my-1"></div>
+                                
+                                
+                                
+                                <button onclick="showShortcutsHelp(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    <span>Keyboard Shortcuts</span>
+                                </button>
+                                <button onclick="toggleTheme(); document.getElementById('more-dropdown').classList.add('hidden');" class="menu-item">
+                                    <svg class="w-4 h-4 hidden dark:block" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" clip-rule="evenodd"></path></svg>
+                                    <svg class="w-4 h-4 block dark:hidden" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                                    <span>Toggle Theme</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <main>
+            
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Recipe","author":{"@type":"Person","name":"Sally"},"cookTime":"PT1H","description":"This is a variation of classic apple pie, but instead of a top crust, we’re piling on a thick, buttery brown sugar crumble. This apple crumble pie is the definition of fall comfort, and you don’t need to fuss with a decorative pie crust on top. Make sure to chill each component as directed. Cold pie dough and a cold crumble topping hold their shape much better during baking.","image":"https://sallysbakingaddiction.com/wp-content/uploads/2015/07/homemade-apple-crumble-pie-225x225.jpg","keywords":"apple crumble pie","name":"Apple Crumble Pie","prepTime":"PT3H","recipeCategory":"Pie","recipeCuisine":"American","recipeIngredient":["1 cup, 1 1/2 cups all-purpose flour (spooned and leveled, spooned and leveled, spooned and leveled)","10 cups apple slices (1/4-inch-thick, peeled and cored)","1 large egg (beaten)","1 tablespoon fresh lemon juice","1/2 cup, 1 tablespoon granulated sugar","1 teaspoon, 1 1/2 teaspoons ground cinnamon","1/4 teaspoon ground cloves","1/4 teaspoon ground nutmeg","1/2 cup light or dark brown sugar (packed)","1 tablespoon milk","1 teaspoon pure vanilla extract","1/4 teaspoon salt","salted caramel sauce","1/2 cup, 5 tablespoons unsalted butter (cold and cubed, melted and slightly cooled)","vanilla ice cream","3/4 cup walnuts (chopped)","1/4 cup water (ice-cold)"],"recipeInstructions":[{"@type":"HowToStep","text":"In a medium bowl, whisk together the all-purpose flour, granulated sugar, and salt. Using a pastry cutter or 2 forks, cut in the unsalted butter until the mixture resembles coarse pea-sized crumbs. Add the water and stir until the flour is moistened. Add 1–2 more tablespoons of water if the dough seems dry. Turn the dough out onto a lightly floured work surface and, using your hands, work the dough into a ball. Flatten it into a thick disc. Wrap the dough disc in plastic wrap or parchment paper and refrigerate it for at least 2 hours, and up to 3 days."},{"@type":"HowToStep","text":"In a medium bowl, combine the light or dark brown sugar, ground cinnamon, all-purpose flour, and walnuts. Using a silicone spatula, stir in the unsalted butter. The topping will be thick and crumbly. Place it in the refrigerator while you continue."},{"@type":"HowToStep","text":"On a floured work surface, roll out the disc of chilled dough. Turn the dough about a quarter turn after every few rolls until you have a circle 12 inches in diameter. Carefully place the dough into a 9-inch pie dish. Tuck it in with your fingers, making sure it is smooth. Use a small paring knife to trim excess dough off the edges. Flute the pie crust edges and brush them with egg wash made with egg and milk. Place the pie crust in the refrigerator."},{"@type":"HowToStep","text":"In a large bowl using a silicone spatula or wooden spoon, combine the apple slices, granulated sugar, all-purpose flour, fresh lemon juice, ground cinnamon, ground cloves, ground nutmeg, and pure vanilla extract, stirring until the apples are all coated."},{"@type":"HowToStep","text":"Preheat the oven to 400°F (204°C). Place a baking sheet on the bottom oven rack to catch any juices that may bubble over."},{"@type":"HowToStep","text":"Spoon the apple filling into the crust, making sure there are no large gaps between the slices. It’s a lot of filling! Sprinkle the cold crumb topping evenly over the top of the apples."},{"@type":"HowToStep","text":"Bake for 20 minutes. Add a pie crust shield to prevent the edges from browning too quickly, and reduce the oven temperature to 375°F (191°C). Bake for an additional 35 - 45 minutes or until the crust is golden brown and juices are bubbling around the edges. If needed toward the end of bake time, remove the pie crust shield and tent a large piece of aluminum foil over the entire pie if the crumb topping is getting too brown."},{"@type":"HowToStep","text":"Allow the pie to cool for at least 3 hours at room temperature before serving. This time allows the filling to thicken up. Serve with vanilla ice cream and salted caramel sauce, if desired. Cover leftover pie and store in the refrigerator for up to 5 days."}],"recipeYield":"9"}</script>
+<div>
+    <nav class="mb-4 breadcrumb print:hidden">
+        <ol class="flex items-center space-x-2 text-sm text-muted">
+            <li><a href="../../index.html" class="hover:text-text">Recipes</a></li>
+            
+            <li class="flex items-center">
+                <span class="mx-2 text-faint">/</span>
+                
+                    <a href="../../directory/Pies.html" class="hover:text-text">Pies</a>
+                
+            </li>
+            
+            <li class="flex items-center">
+                <span class="mx-2 text-faint">/</span>
+                
+                    <span class="text-text">Apple Crumble Pie</span>
+                
+            </li>
+            
+        </ol>
+    </nav>
+
+    <div class="mb-8">
+        <!-- Recipe image if available -->
+        
+        <div class="mb-6 max-w-4xl mx-auto flex justify-center">
+            <img src="https://sallysbakingaddiction.com/wp-content/uploads/2015/07/homemade-apple-crumble-pie-225x225.jpg" alt="Apple Crumble Pie" class="rounded-xl shadow-[var(--shadow-card)] max-w-full h-auto max-h-[500px]">
+        </div>
+        
+
+        <!-- Title bar with scale and shopping list button -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 print:flex-row print:items-center">
+            <h1 class="text-display font-bold text-text print:text-2xl">
+                Apple Crumble Pie
+            </h1>
+            
+            <div class="flex flex-wrap items-center gap-2 lg:gap-3 print:hidden">
+                
+                <button id="start-cooking-btn" onclick="startCookingMode()" class="btn btn-primary" title="Start Cooking">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <span class="hidden lg:inline">Cook</span>
+                </button>
+                
+                <a href="../../recipe/Pies/Apple Crumble Pie.cook" download class="btn" title="Download .cook source">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"></path>
+                    </svg>
+                    <span class="hidden lg:inline">.cook</span>
+                </a>
+                
+            </div>
+        </div>
+
+        <!-- Recipe info section -->
+        <div class="space-y-4">
+            <!-- Tags row -->
+            
+            <div class="flex flex-wrap gap-2">
+                
+                <a href="../../tag/apple%20crumble%20pie.html" class="tag tag-link">#apple crumble pie</a>
+                
+            </div>
+            
+
+            
+
+            <!-- Description if present -->
+            
+            <div class="recipe-note">
+                <p class="m-0">This is a variation of classic apple pie, but instead of a top crust, we’re piling on a thick, buttery brown sugar crumble. This apple crumble pie is the definition of fall comfort, and you don’t need to fuss with a decorative pie crust on top. Make sure to chill each component as directed. Cold pie dough and a cold crumble topping hold their shape much better during baking.</p>
+            </div>
+            
+
+            <!-- Metadata row -->
+            <div id="metadata-container" class="flex flex-wrap gap-3">
+                
+                <span class="metadata-pill metadata-servings">👥 9 servings</span>
+                
+                
+                
+                
+                
+                
+
+                
+                
+
+                
+                
+
+                
+                <span class="metadata-pill metadata-course">🍽️ Pie</span>
+                
+
+                
+                <span class="metadata-pill metadata-prep">⏱️ Prep Time: 3 hours</span>
+                
+
+                
+                <span class="metadata-pill metadata-cook">🔥 Cook Time: 1 hour</span>
+                
+
+                
+                <span class="metadata-pill metadata-cuisine">🌍 American</span>
+                
+
+                
+                
+
+                
+                <span class="metadata-pill metadata-author">👤 Sally</span>
+                
+
+                
+<span class="metadata-pill metadata-source">📖 <a href="https://sallysbakingaddiction.com/apple-crumble-pie" class="text-info hover:underline ml-1" target="_blank" rel="noopener noreferrer">sallysbakingaddiction.com</a></span>
+
+
+                <!-- Custom metadata -->
+                
+
+                <!-- Metadata families (file, allergens, ...): one chip each -->
+                
+            </div>
+
+            
+        </div>
+    </div>
+
+    <div id="recipe-body" class="grid md:grid-cols-3 gap-8 mb-8">
+        <div class="md:col-span-1">
+            <div class="card p-6">
+                <h2 class="text-title font-bold mb-4 text-accent-text">🥘 Ingredients</h2>
+                
+                <!-- Display ingredients grouped by section -->
+                
+                
+                
+                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">Pie Crust</h3>
+                
+                <ul class="ingredient-list space-y-3 mb-4">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">all-purpose flour</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 1/2 cups
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">granulated sugar</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 tablespoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">salt</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">unsalted butter</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: cold and cubed">(cold and cubed)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/2 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">water</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: ice-cold">(ice-cold)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 cup
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+                
+                
+                
+                
+                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">Crumb Topping</h3>
+                
+                <ul class="ingredient-list space-y-3 mb-4">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">all-purpose flour</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            3/4 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">egg</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: beaten">(beaten)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 large
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">ground cinnamon</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">light or dark brown sugar</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: packed">(packed)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/2 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">milk</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 tablespoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">unsalted butter</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: melted and slightly cooled">(melted and slightly cooled)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            5 tablespoons
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">walnuts</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: chopped">(chopped)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            3/4 cup
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+                
+                
+                
+                
+                <h3 class="text-title font-semibold mt-4 mb-2 text-accent-text">Apple Filling</h3>
+                
+                <ul class="ingredient-list space-y-3 ">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">all-purpose flour</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">apple slices</span>
+                            
+                            
+                            <span class="row-note italic ml-1 break-words" aria-label="preparation: 1/4-inch-thick, peeled and cored">(1/4-inch-thick, peeled and cored)</span>
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            10 cups
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">fresh lemon juice</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 tablespoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">granulated sugar</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/2 cup
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">ground cinnamon</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 1/2 teaspoons
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">ground cloves</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">ground nutmeg</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1/4 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">pure vanilla extract</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            1 teaspoon
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">salted caramel sauce</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            
+                            
+                        </span>
+                    </li>
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            
+                            
+                            <span class="font-medium">vanilla ice cream</span>
+                            
+                            
+                            
+                            
+                        </div>
+                        <span class="row-value ml-2">
+                            
+                            
+                        </span>
+                    </li>
+                    
+                </ul>
+                
+                
+                
+
+                
+                <h2 class="text-title font-bold mt-6 mb-4 text-text">🍳 Cookware</h2>
+                <ul class="cookware-list ingredient-list space-y-2">
+                    
+                    <li class="ingredient-row">
+                        <div class="flex-1 flex items-center">
+                            <span class="font-medium">baking sheet</span>
+                            
+                            
+                        </div>
+                        
+                    </li>
+                    
+                </ul>
+                
+            </div>
+        </div>
+
+        <div class="md:col-span-2">
+            <div class="card p-6" data-recipe-path="Pies/Apple Crumble Pie">
+                
+                
+                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">Pie Crust</h2>
+                
+                <ol class="step-list space-y-4 ">
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">1</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        In a medium bowl, whisk together the 
+                                        <span class="ingredient-badge">all-purpose flour</span>
+                                        , 
+                                        <span class="ingredient-badge">granulated sugar</span>
+                                        , and 
+                                        <span class="ingredient-badge">salt</span>
+                                        . Using a pastry cutter or 2 forks, cut in the 
+                                        <span class="ingredient-badge">unsalted butter</span>
+                                         until the mixture resembles coarse pea-sized crumbs. Add the 
+                                        <span class="ingredient-badge">water</span>
+                                         and stir until the flour is moistened. Add 1–2 more tablespoons of water if the dough seems dry. Turn the dough out onto a lightly floured work surface and, using your hands, work the dough into a ball. Flatten it into a thick disc. Wrap the dough disc in plastic wrap or parchment paper and refrigerate it for at least 
+                                        <span class="timer-badge" data-timer data-timer-key="0-1-11" data-seconds="7200" data-display="2 hours" data-section="Pie Crust" data-step="1" role="button" tabindex="0">⏱️ 2 hours</span>
+                                        , and up to 
+                                        <span class="timer-badge">⏱️ 3 days</span>
+                                        .
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            all-purpose flour: 1 1/2 cups <span class="italic text-faint break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            granulated sugar: 1 tablespoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            salt: 1/4 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            unsalted butter: 1/2 cup <span class="italic text-faint break-words" aria-label="preparation: cold and cubed">(cold and cubed)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            water: 1/4 cup <span class="italic text-faint break-words" aria-label="preparation: ice-cold">(ice-cold)</span>
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                </ol>
+                
+                
+                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">Crumb Topping</h2>
+                
+                <ol class="step-list space-y-4 mt-4">
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">1</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        In a medium bowl, combine the 
+                                        <span class="ingredient-badge">light or dark brown sugar</span>
+                                        , 
+                                        <span class="ingredient-badge">ground cinnamon</span>
+                                        , 
+                                        <span class="ingredient-badge">all-purpose flour</span>
+                                        , and 
+                                        <span class="ingredient-badge">walnuts</span>
+                                        . Using a silicone spatula, stir in the 
+                                        <span class="ingredient-badge">unsalted butter</span>
+                                        . The topping will be thick and crumbly. Place it in the refrigerator while you continue.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            light or dark brown sugar: 1/2 cup <span class="italic text-faint break-words" aria-label="preparation: packed">(packed)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            ground cinnamon: 1 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            all-purpose flour: 3/4 cup <span class="italic text-faint break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            walnuts: 3/4 cup <span class="italic text-faint break-words" aria-label="preparation: chopped">(chopped)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            unsalted butter: 5 tablespoons <span class="italic text-faint break-words" aria-label="preparation: melted and slightly cooled">(melted and slightly cooled)</span>
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">2</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        On a floured work surface, roll out the disc of chilled dough. Turn the dough about a quarter turn after every few rolls until you have a circle 12 inches in diameter. Carefully place the dough into a 9-inch pie dish. Tuck it in with your fingers, making sure it is smooth. Use a small paring knife to trim excess dough off the edges. Flute the pie crust edges and brush them with egg wash made with 
+                                        <span class="ingredient-badge">egg</span>
+                                         and 
+                                        <span class="ingredient-badge">milk</span>
+                                        . Place the pie crust in the refrigerator.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            egg: 1 large <span class="italic text-faint break-words" aria-label="preparation: beaten">(beaten)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            milk: 1 tablespoon
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                </ol>
+                
+                
+                <h2 class="text-title font-semibold mt-6 mb-4 text-accent-text border-b border-line pb-2">Apple Filling</h2>
+                
+                <ol class="step-list space-y-4 mt-4">
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">1</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        In a large bowl using a silicone spatula or wooden spoon, combine the 
+                                        <span class="ingredient-badge">apple slices</span>
+                                        , 
+                                        <span class="ingredient-badge">granulated sugar</span>
+                                        , 
+                                        <span class="ingredient-badge">all-purpose flour</span>
+                                        , 
+                                        <span class="ingredient-badge">fresh lemon juice</span>
+                                        , 
+                                        <span class="ingredient-badge">ground cinnamon</span>
+                                        , 
+                                        <span class="ingredient-badge">ground cloves</span>
+                                        , 
+                                        <span class="ingredient-badge">ground nutmeg</span>
+                                        , and 
+                                        <span class="ingredient-badge">pure vanilla extract</span>
+                                        , stirring until the apples are all coated.
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            apple slices: 10 cups <span class="italic text-faint break-words" aria-label="preparation: 1/4-inch-thick, peeled and cored">(1/4-inch-thick, peeled and cored)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            granulated sugar: 1/2 cup,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            all-purpose flour: 1/4 cup <span class="italic text-faint break-words" aria-label="preparation: spooned and leveled">(spooned and leveled)</span>,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            fresh lemon juice: 1 tablespoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            ground cinnamon: 1 1/2 teaspoons,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            ground cloves: 1/4 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            ground nutmeg: 1/4 teaspoon,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            pure vanilla extract: 1 teaspoon
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">2</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Preheat the oven to 400°F (204°C). Place a 
+                                        <span class="cookware-badge">baking sheet</span>
+                                         on the bottom oven rack to catch any juices that may bubble over.
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">3</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Spoon the apple filling into the crust, making sure there are no large gaps between the slices. It’s a lot of filling! Sprinkle the cold crumb topping evenly over the top of the apples.
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">4</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Bake for 
+                                        <span class="timer-badge" data-timer data-timer-key="2-4-1" data-seconds="1200" data-display="20 minutes" data-section="Apple Filling" data-step="4" role="button" tabindex="0">⏱️ 20 minutes</span>
+                                        . Add a pie crust shield to prevent the edges from browning too quickly, and reduce the oven temperature to 375°F (191°C). Bake for an additional 
+                                        <span class="timer-badge">⏱️ 35 - 45 minutes</span>
+                                         or until the crust is golden brown and juices are bubbling around the edges. If needed toward the end of bake time, remove the pie crust shield and tent a large piece of aluminum foil over the entire pie if the crumb topping is getting too brown.
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                    
+                    <li class="step-box">
+                        <div class="flex flex-col gap-4">
+                            
+                            
+                            <div class="flex gap-4">
+                                <div class="step-number">5</div>
+                                <div class="flex-1">
+                                    <div class="step-body mb-2">
+                                        
+                                        Allow the pie to cool for at least 
+                                        <span class="timer-badge" data-timer data-timer-key="2-5-1" data-seconds="10800" data-display="3 hours" data-section="Apple Filling" data-step="5" role="button" tabindex="0">⏱️ 3 hours</span>
+                                         at room temperature before serving. This time allows the filling to thicken up. Serve with 
+                                        <span class="ingredient-badge">vanilla ice cream</span>
+                                         and 
+                                        <span class="ingredient-badge">salted caramel sauce</span>
+                                        , if desired. Cover leftover pie and store in the refrigerator for up to 
+                                        <span class="timer-badge">⏱️ 5 days</span>
+                                        .
+                                    </div>
+                                    
+                                    <div class="step-refs">
+                                        
+                                        <span class="inline-block mr-3">
+                                            vanilla ice cream,
+                                        </span>
+                                        
+                                        <span class="inline-block mr-3">
+                                            salted caramel sauce
+                                        </span>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </li>
+                    
+                    
+                </ol>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<script id="cooking-mode-data" type="application/json">
+{"image":"https://sallysbakingaddiction.com/wp-content/uploads/2015/07/homemade-apple-crumble-pie-225x225.jpg","name":"Apple Crumble Pie","noteLabel":"Note","noteOptionalLabel":"({note}, optional)","optionalLabel":"(optional)","scale":1.0,"sections":[{"ingredients":[{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"1 1/2","unit":"cups"},{"name":"granulated sugar","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"salt","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"unsalted butter","note":"cold and cubed","optional":false,"quantity":"1/2","unit":"cup"},{"name":"water","note":"ice-cold","optional":false,"quantity":"1/4","unit":"cup"}],"items":[{"globalNumber":1,"image":null,"ingredients":[{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"1 1/2","unit":"cups"},{"name":"granulated sugar","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"salt","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"unsalted butter","note":"cold and cubed","optional":false,"quantity":"1/2","unit":"cup"},{"name":"water","note":"ice-cold","optional":false,"quantity":"1/4","unit":"cup"}],"number":1,"type":"step"}],"name":"Pie Crust","stepOffset":0},{"ingredients":[{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"3/4","unit":"cup"},{"name":"egg","note":"beaten","optional":false,"quantity":"1","unit":"large"},{"name":"ground cinnamon","note":null,"optional":false,"quantity":"1","unit":"teaspoon"},{"name":"light or dark brown sugar","note":"packed","optional":false,"quantity":"1/2","unit":"cup"},{"name":"milk","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"unsalted butter","note":"melted and slightly cooled","optional":false,"quantity":"5","unit":"tablespoons"},{"name":"walnuts","note":"chopped","optional":false,"quantity":"3/4","unit":"cup"}],"items":[{"globalNumber":2,"image":null,"ingredients":[{"name":"light or dark brown sugar","note":"packed","optional":false,"quantity":"1/2","unit":"cup"},{"name":"ground cinnamon","note":null,"optional":false,"quantity":"1","unit":"teaspoon"},{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"3/4","unit":"cup"},{"name":"walnuts","note":"chopped","optional":false,"quantity":"3/4","unit":"cup"},{"name":"unsalted butter","note":"melted and slightly cooled","optional":false,"quantity":"5","unit":"tablespoons"}],"number":1,"type":"step"},{"globalNumber":3,"image":null,"ingredients":[{"name":"egg","note":"beaten","optional":false,"quantity":"1","unit":"large"},{"name":"milk","note":null,"optional":false,"quantity":"1","unit":"tablespoon"}],"number":2,"type":"step"}],"name":"Crumb Topping","stepOffset":1},{"ingredients":[{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"1/4","unit":"cup"},{"name":"apple slices","note":"1/4-inch-thick, peeled and cored","optional":false,"quantity":"10","unit":"cups"},{"name":"fresh lemon juice","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"granulated sugar","note":null,"optional":false,"quantity":"1/2","unit":"cup"},{"name":"ground cinnamon","note":null,"optional":false,"quantity":"1 1/2","unit":"teaspoons"},{"name":"ground cloves","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"ground nutmeg","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"teaspoon"},{"name":"salted caramel sauce","note":null,"optional":false,"quantity":null,"unit":null},{"name":"vanilla ice cream","note":null,"optional":false,"quantity":null,"unit":null}],"items":[{"globalNumber":4,"image":null,"ingredients":[{"name":"apple slices","note":"1/4-inch-thick, peeled and cored","optional":false,"quantity":"10","unit":"cups"},{"name":"granulated sugar","note":null,"optional":false,"quantity":"1/2","unit":"cup"},{"name":"all-purpose flour","note":"spooned and leveled","optional":false,"quantity":"1/4","unit":"cup"},{"name":"fresh lemon juice","note":null,"optional":false,"quantity":"1","unit":"tablespoon"},{"name":"ground cinnamon","note":null,"optional":false,"quantity":"1 1/2","unit":"teaspoons"},{"name":"ground cloves","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"ground nutmeg","note":null,"optional":false,"quantity":"1/4","unit":"teaspoon"},{"name":"pure vanilla extract","note":null,"optional":false,"quantity":"1","unit":"teaspoon"}],"number":1,"type":"step"},{"globalNumber":5,"image":null,"ingredients":[],"number":2,"type":"step"},{"globalNumber":6,"image":null,"ingredients":[],"number":3,"type":"step"},{"globalNumber":7,"image":null,"ingredients":[],"number":4,"type":"step"},{"globalNumber":8,"image":null,"ingredients":[{"name":"vanilla ice cream","note":null,"optional":false,"quantity":null,"unit":null},{"name":"salted caramel sauce","note":null,"optional":false,"quantity":null,"unit":null}],"number":5,"type":"step"}],"name":"Apple Filling","stepOffset":3}]}
+</script>
+
+
+
+        </main>
+
+        
+
+        
+        <footer class="mt-12 mb-6 text-center text-sm text-faint print:hidden">
+            Built with
+            <a href="https://cooklang.org/cli/" class="text-accent-text hover:underline" target="_blank" rel="noopener">CookCLI</a>
+            
+        </footer>
+        
+    </div>
+
+    <script>
+        // Theme toggle function
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            html.classList.toggle('dark');
+            localStorage.setItem('theme', newTheme);
+        }
+    </script>
+
+    
+    <script>window.__PREFIX__ = "../..";</script>
+    <script src="../../static/js/search.js"></script>
+    
+
+    <!-- URL prefix for JavaScript -->
+    <script>
+        window.__PREFIX__ = "../..";
+        window.__STATIC_MODE__ = true;
+        window.__STRINGS__ = { close: "Close" };
+        // Bring the visitor back to this page after signing in.
+        document.querySelectorAll('[data-login-link]').forEach((link) => {
+            const prefix = window.__PREFIX__;
+            const path = location.pathname.startsWith(prefix)
+                ? location.pathname.slice(prefix.length)
+                : location.pathname;
+            if (path === '/login') return;
+            link.href = `${prefix}/login?next=${encodeURIComponent((path || '/') + location.search)}`;
+        });
+    </script>
+
+    <!-- Keyboard shortcuts -->
+    <script src="../../static/js/keyboard-shortcuts.js"></script>
+    <!-- Expose showShortcutsHelp globally for the help button -->
+    <script>
+        // showShortcutsHelp is defined in keyboard-shortcuts.js
+        // This ensures it's available for the onclick handler
+        if (typeof showShortcutsHelp === 'undefined') {
+            window.showShortcutsHelp = function() {
+                console.warn('Keyboard shortcuts not loaded');
+            };
+        }
+    </script>
+
+    
+<link rel="stylesheet" href="../../static/css/cooking-mode.css">
+<script src="../../static/js/cooking-mode.js"></script>
+<script src="../../static/js/timers.js"></script>
+
+</body>
+</html>
